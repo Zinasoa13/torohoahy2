@@ -1,9 +1,11 @@
 "use client"
+
+import type React from "react"
+import { useRef } from "react"
 import { TouchableOpacity, View, Animated } from "react-native"
 import { useTheme } from "../contexts/ThemeContext"
-import { useRef } from "react"
 
-export const ThemeToggle = () => {
+export const ThemeToggle: React.FC = () => {
   const { isDark, toggleTheme } = useTheme()
   const scaleAnim = useRef(new Animated.Value(1)).current
   const rotateAnim = useRef(new Animated.Value(0)).current
@@ -40,62 +42,54 @@ export const ThemeToggle = () => {
   })
 
   return (
-    <View
+    <Animated.View
       style={{
-        position: "absolute",
-        top: -18,
-        right: 2,
-        zIndex: 100, // Assure que le bouton est au-dessus des autres éléments
+        transform: [{ scale: scaleAnim }, { rotate: rotateInterpolate }],
       }}
     >
-      <Animated.View
+      <TouchableOpacity
+        onPress={handlePress}
+        activeOpacity={0.7}
         style={{
-          transform: [{ scale: scaleAnim }, { rotate: rotateInterpolate }],
+          width: 50,
+          height: 50,
+          borderRadius: 25,
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: isDark ? "#1f2937" : "#ffffff",
+          borderWidth: 2,
+          borderColor: isDark ? "#374151" : "#e5e7eb",
+          shadowColor: isDark ? "#3b82f6" : "#6366f1",
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.3,
+          shadowRadius: 8,
+          elevation: 8,
         }}
       >
-        <TouchableOpacity
-          onPress={handlePress}
-          activeOpacity={0.7}
+        <View
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: 28,
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: isDark ? "#1f2937" : "#ffffff",
-            borderWidth: 2,
-            borderColor: isDark ? "#374151" : "#e5e7eb",
-            shadowColor: isDark ? "#3b82f6" : "#6366f1",
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
-            elevation: 8,
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            backgroundColor: isDark ? "#fbbf24" : "#3b82f6",
+            position: "relative",
           }}
         >
-          <View
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 12,
-              backgroundColor: isDark ? "#fbbf24" : "#3b82f6",
-              position: "relative",
-            }}
-          >
-            {isDark && (
-              <View
-                style={{
-                  position: "absolute",
-                  right: -4,
-                  width: 15,
-                  height: 15,
-                  borderRadius: 10,
-                  backgroundColor: "#1f2937",
-                }}
-              />
-            )}
-          </View>
-        </TouchableOpacity>
-      </Animated.View>
-    </View>
+          {isDark && (
+            <View
+              style={{
+                position: "absolute",
+                right: -6,
+                top: 2,
+                width: 18,
+                height: 18,
+                borderRadius: 10,
+                backgroundColor: "#1f2937",
+              }}
+            />
+          )}
+        </View>
+      </TouchableOpacity>
+    </Animated.View>
   )
 }

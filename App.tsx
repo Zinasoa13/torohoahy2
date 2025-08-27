@@ -1,16 +1,33 @@
-import { ScreenContent } from 'components/ScreenContent';
+"use client"
+
+import { useState } from "react"
 import { ThemeProvider } from "./contexts/ThemeContext"
-import { StatusBar } from 'expo-status-bar';
+import { Content } from "./components/Content"
+import { ScreenContent } from "./components/ScreenContext"
+import { AudioContent } from "./components/AudioContent"
 
-import './global.css';
+export default function Page() {
+  const [currentView, setCurrentView] = useState<"main" | "audio" | "screen">("main")
 
-export default function App() {
+  const handleNavigateToAudio = () => {
+    setCurrentView("audio")
+  }
+
+  const handleNavigateToScreen = () => {
+    setCurrentView("screen")
+  }
+
+  const handleBackToMain = () => {
+    setCurrentView("main")
+  }
+
   return (
-    <>
-      <ThemeProvider>
-        <ScreenContent />
-      </ThemeProvider>
-      <StatusBar style="auto" />
-    </>
-  );
+    <ThemeProvider>
+      {currentView === "main" && (
+        <Content onNavigateToAudio={handleNavigateToAudio} onNavigateToScreen={handleNavigateToScreen} />
+      )}
+      {currentView === "audio" && <AudioContent />}
+      {currentView === "screen" && <ScreenContent />}
+    </ThemeProvider>
+  )
 }

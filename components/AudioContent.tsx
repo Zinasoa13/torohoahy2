@@ -1,6 +1,4 @@
-"use client"
-
-import { Text, View, TouchableOpacity, Animated, FlatList } from "react-native"
+import { Text, View, TouchableOpacity, Animated, FlatList, StyleSheet } from "react-native"
 import { useState, useRef, useEffect } from "react"
 import { Audio } from "expo-av" // Expo pour gérer l'audio (enregistrement / lecture)
 import { LinearGradient } from "expo-linear-gradient" // Dégradé d'arrière-plan
@@ -10,7 +8,6 @@ import { AnimatedListItem } from "./AnimatedListItem" // Item animé de la liste
 import { FloatingElements } from "./FloatingElements" // Éléments flottants décoratifs
 import LottieView from "lottie-react-native" // Animations Lottie (JSON animés)
 
-
 // Structure représentant un enregistrement audio
 interface Recording {
   id: string
@@ -19,7 +16,7 @@ interface Recording {
   date: string
 }
 
-export const ScreenContent = () => {
+export const AudioContent = () => {
   const { isDark } = useTheme() // Récupère si on est en thème sombre
   const [recording, setRecording] = useState<Audio.Recording | null>(null) // Enregistrement en cours
   const [isRecording, setIsRecording] = useState(false) // État "enregistrement en cours"
@@ -122,7 +119,7 @@ export const ScreenContent = () => {
           linearPCMIsBigEndian: false,
           linearPCMIsFloat: false,
         },
-        web: {} // (pas encore géré mais obligatoire)
+        web: {}, // (pas encore géré mais obligatoire)
       })
 
       setRecording(recording)
@@ -192,86 +189,171 @@ export const ScreenContent = () => {
     outputRange: ["0deg", "360deg"],
   })
 
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: isDark ? "#111827" : "#f9fafb",
+    },
+    gradientContainer: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+    },
+    contentContainer: {
+      flex: 1,
+      paddingHorizontal: 24,
+      paddingTop: 48,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 24,
+      height: 56,
+    },
+    titleContainer: {
+      flex: 1,
+      justifyContent: "center",
+    },
+    title: {
+      fontSize: 36,
+      fontWeight: "bold",
+      color: isDark ? "#ffffff" : "#111827",
+      lineHeight: 44,
+      includeFontPadding: false,
+      textAlignVertical: "center",
+      textShadowColor: isDark ? "#6366f1" : "#8b5cf6",
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 8,
+    },
+    themeToggleContainer: {
+      marginLeft: 16,
+      justifyContent: "center",
+    },
+    recordButtonContainer: {
+      alignItems: "center",
+      marginBottom: 32,
+    },
+    recordButton: {
+      width: 96,
+      height: 96,
+      borderRadius: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: isRecording ? "#ef4444" : "#6366f1",
+      shadowColor: isRecording ? "#ef4444" : "#6366f1",
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.6,
+      shadowRadius: 24,
+      elevation: 20,
+      borderWidth: 3,
+      borderColor: isDark ? "#ffffff20" : "#ffffff40",
+    },
+    recordIcon: {
+      fontSize: 36,
+    },
+    recordingsContainer: {
+      flex: 1,
+      backgroundColor: isDark ? "#ffffff08" : "#ffffff20",
+      borderRadius: 24,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: isDark ? "#ffffff15" : "#ffffff30",
+    },
+    recordingsTitle: {
+      fontSize: 24,
+      fontWeight: "bold",
+      marginBottom: 20,
+      paddingHorizontal: 8,
+      color: isDark ? "#ffffff" : "#111827",
+      textShadowColor: isDark ? "#8b5cf6" : "#6366f1",
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 4,
+    },
+    emptyStateContainer: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: isDark ? "#ffffff05" : "#ffffff15",
+      borderRadius: 20,
+      margin: 8,
+      padding: 32,
+      borderWidth: 1,
+      borderColor: isDark ? "#ffffff10" : "#ffffff25",
+    },
+    emptyStateText: {
+      fontSize: 18,
+      marginTop: 8,
+      color: isDark ? "#d1d5db" : "#6b7280",
+      textAlign: "center",
+      fontWeight: "500",
+    },
+    lottieAnimation: {
+      width: 100,
+      height: 100,
+    },
+    flatListContent: {
+      paddingBottom: 20,
+    },
+  })
+
   return (
-    <View className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`}>
-      {/* Dégradé d’arrière-plan */}
+    <View style={styles.container}>
+      {/* Dégradé d'arrière-plan */}
       <LinearGradient
         colors={isDark ? ["#0f172a", "#1e293b", "#334155"] : ["#f1f5f9", "#e2e8f0", "#cbd5e1"]}
-        className="absolute inset-0"
+        style={styles.gradientContainer}
       />
 
       {/* Éléments flottants animés */}
       <FloatingElements />
 
-      <View className="flex-1 px-6 pt-12">
+      <View style={styles.contentContainer}>
         {/* Header avec titre et bouton de thème */}
-        <View className="flex-row items-center justify-between mb-6 h-14">
-          <Animated.View style={{ opacity: titleFade }} className="flex-1 justify-center">
-            <Text
-              className={`text-4xl font-bold ${isDark ? "text-white" : "text-gray-900"}`}
-              style={{
-                lineHeight: 44,
-                includeFontPadding: false,
-                textAlignVertical: "center",
-              }}
-            >
-              ToroHoAhy
-            </Text>
+        <View style={styles.header}>
+          <Animated.View style={[styles.titleContainer, { opacity: titleFade }]}>
+            <Text style={styles.title}>ToroHoAhy</Text>
           </Animated.View>
 
-          <View className="ml-4 justify-center">
+          <View style={styles.themeToggleContainer}>
             <ThemeToggle />
           </View>
         </View>
 
         {/* Bouton d'enregistrement */}
         <Animated.View
-          style={{
-            transform: [{ scale: buttonScale }, { scale: pulseAnim }],
-          }}
-          className="items-center mb-8"
+          style={[
+            styles.recordButtonContainer,
+            {
+              transform: [{ scale: buttonScale }, { scale: pulseAnim }],
+            },
+          ]}
         >
-          <TouchableOpacity
-            onPress={isRecording ? stopRecording : startRecording} // Démarre ou arrête l’enregistrement
-            className={`w-24 h-24 rounded-full items-center justify-center shadow-2xl ${
-              isRecording
-                ? "bg-gradient-to-br from-red-500 to-pink-600"
-                : "bg-gradient-to-br from-blue-500 to-purple-600"
-            }`}
-            style={{
-              shadowColor: isRecording ? "#ef4444" : "#3b82f6",
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: 0.4,
-              shadowRadius: 16,
-              elevation: 12,
-            }}
-          >
+          <TouchableOpacity onPress={isRecording ? stopRecording : startRecording} style={styles.recordButton}>
             {/* Icône micro/stop animé */}
             <Animated.View
               style={{
                 transform: [{ rotate: micRotateInterpolate }],
               }}
             >
-              <Text className="text-4xl">{isRecording ? "⏹" : "🎙️"}</Text>
+              <Text style={styles.recordIcon}>{isRecording ? "⏹" : "🎙️"}</Text>
             </Animated.View>
           </TouchableOpacity>
         </Animated.View>
 
         {/* Liste des enregistrements */}
-        <View className="flex-1">
-          <Text className={`text-xl font-bold mb-4 px-4 ${isDark ? "text-white" : "text-gray-900"}`}>
-            Ny rakitra ✨
-          </Text>
+        <View style={styles.recordingsContainer}>
+          <Text style={styles.recordingsTitle}>Ny rakitra ✨</Text>
 
           {recordings.length > 0 ? (
             <FlatList
               data={recordings}
               keyExtractor={(item) => item.id}
-              renderItem={({ item, index }) => (
-                <AnimatedListItem item={item} index={index} onPlay={playRecording} />
-              )}
+              renderItem={({ item, index }) => <AnimatedListItem item={item} index={index} onPlay={playRecording} />}
               showsVerticalScrollIndicator={false}
-              contentContainerStyle={{ paddingBottom: 20 }}
+              contentContainerStyle={styles.flatListContent}
               decelerationRate="fast"
               scrollEventThrottle={16}
               removeClippedSubviews={true}
@@ -280,18 +362,16 @@ export const ScreenContent = () => {
             />
           ) : (
             // Message quand aucun enregistrement
-            <View className="flex-1 items-center justify-center">
+            <View style={styles.emptyStateContainer}>
               <LottieView
                 ref={animationRef}
                 source={isDark ? require("../assets/mic1.json") : require("../assets/mic2.json")}
                 autoPlay
                 loop
-                style={{ width: 100, height: 100 }}
+                style={styles.lottieAnimation}
                 speed={1.2}
               />
-              <Text className={`text-lg mt-2 ${isDark ? "text-gray-300" : "text-gray-600"}`}>
-                Tsy misy rakitra voarakitra
-              </Text>
+              <Text style={styles.emptyStateText}>Tsy misy rakitra voarakitra</Text>
             </View>
           )}
         </View>
